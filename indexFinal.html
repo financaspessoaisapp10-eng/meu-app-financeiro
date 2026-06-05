@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[NOME DO APP]: O Desafio de 72 Horas</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: { 50: '#FDFAF5', 100: '#F9F5EB', 200: '#F3EAD3', 300: '#EBDCB9' },
+                        slate: { 900: '#1E293B', 800: '#334155', 700: '#475569', 100: '#F1F5F9' },
+                        cobalt: { 50: '#EFF6FF', 100: '#DBEAFE', 600: '#2563EB', 700: '#1D4ED8', 800: '#1E40AF' },
+                        gold: { 500: '#EAB308', 600: '#CA8A04' }
+                    },
+                    fontFamily: {
+                        sora: ['Sora', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #FDFAF5; color: #1E293B; }
+        h1, h2, h3, h4 { font-family: 'Sora', sans-serif; }
+    </style>
+</head>
+<body class="bg-cream-50 text-slate-900 selection:bg-cream-200">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const CurrencyInput = ({ label, value, setter, subLabel }) => {
+            const handleChange = (e) => {
+                const val = e.target.value.replace(/\D/g, ''); 
+                if (val === '') {
+                    setter('');
+                    return;
+                }
+                setter(parseFloat(val) / 100);
+            };
+
+            const displayValue = value === '' || value === 0 
+                ? '' 
+                : Number(value).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            return (
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">{label}</label>
+                    {subLabel && <p class="text-xs text-slate-500 mb-2">{subLabel}</p>}
+                    <div class="relative">
+                        <span class="absolute left-4 top-3 text-slate-400 font-bold">R$</span>
+                        <input 
+                            type="text" 
+                            inputMode="numeric"
+                            value={displayValue} 
+                            onChange={handleChange}
+                            class="w-full bg-white border border-cream-200 rounded-xl p-3 pl-12 focus:outline-none focus:ring-2 focus:ring-cobalt-600 font-bold text-slate-900 shadow-sm transition-all"
+                            placeholder="0,00"
+                        />
+                    </div>
+                </div>
+            );
+        };
+
+        function App() {
+            // PRODUTO PRINCIPAL
+            const [salario, setSalario] = useState('');
+            const [fatura, setFatura] = useState('');
+            const [contasFixas, setContasFixas] = useState('');
+
+            const [pizza, setPizza] = useState('');
+            const [streaming, setStreaming] = useState('');
+            const [padaria, setPadaria] = useState('');
+
+            // BÔNUS 1: RASTREADOR DE VAZAMENTOS
+            const [vazamentoTaxas, setVazamentoTaxas] = useState('');
+            const [vazamentoImpulso, setVazamentoImpulso] = useState('');
+            const [vazamentoAssinaturas, setVazamentoAssinaturas] = useState('');
+
+            // BÔNUS 2: CALCULADORA DE DÍVIDAS
+            const [dividaAtual, setDividaAtual] = useState('');
+
+            // BÔNUS 3: GERADOR DE DEFESA
+            const [creditor, setCreditor] = useState('tradicional');
+            const [roteiroCopiado, setRoteiroCopiado] = useState(false);
+
+            // BÔNUS 4: ORÇAMENTO DA PAZ (Checklist e Projeção)
+            const [checklist, setChecklist] = useState(() => {
+                const saved = localStorage.getItem('app_checklist');
+                return saved ? JSON.parse(saved) : { step1: false, step2: false, step3: false, step4: false };
+            });
+
+            useEffect(() => {
+                localStorage.setItem('app_checklist', JSON.stringify(checklist));
+            }, [checklist]);
+
+            const num = (val) => Number(val) || 0;
+
+            const vSalario = num(salario);
+            const vFatura = num(fatura);
+            const vContasFixas = num(contasFixas);
+            const vPizza = num(pizza);
+            const vStreaming = num(streaming);
+            const vPadaria = num(padaria);
+            
+            const vVazamentoTaxas = num(vazamentoTaxas);
+            const vVazamentoImpulso = num(vazamentoImpulso);
+            const vVazamentoAssinaturas = num(vazamentoAssinaturas);
+
+            const vDividaAtual = num(dividaAtual);
+
+            // Lógica Mapeador (Produto Principal)
+            const felicidadesTotal = vPizza + vStreaming + vPadaria;
+            const saldoCombate = vSalario - felicidadesTotal;
+            const cofreSanidade = felicidadesTotal;
+            
+            const sobraFinal = saldoCombate - vContasFixas;
+            const limiteDiario = sobraFinal > 0 ? (sobraFinal / 30) : 0;
+
+            const totalObrigacoes = vContasFixas + vFatura;
+            const isNoAzul = vSalario > 0 && saldoCombate >= totalObrigacoes;
+            const isApertado = vSalario > 0 && saldoCombate < totalObrigacoes && saldoCombate >= vContasFixas;
+            const isCaos = vSalario > 0 && saldoCombate < vContasFixas;
+
+            // Lógica Bônus 1 (Vazamentos)
+            const totalVazamentoMensal = vVazamentoTaxas + vVazamentoImpulso + vVazamentoAssinaturas;
+            const totalVazamentoAnual = totalVazamentoMensal * 12;
+            const impactoMesesFixos = vContasFixas > 0 ? (totalVazamentoAnual / vContasFixas).toFixed(1) : 0;
+
+            // Lógica Bônus 2 (Calculadora de Dívidas)
+            // Custo de juros rotativos de 430% a.a. vs Acordo Serasa com 90% de desconto
+            const custoBanco = vDividaAtual * 5.3; 
+            const acordoSerasa = vDividaAtual * 0.10;
+            const economiaReal = custoBanco - acordoSerasa;
+
+            // Lógica Bônus 3 (Gerador de Defesa)
+            const getLegalText = () => {
+                switch(creditor) {
+                    case 'tradicional': return "Olá, gerente. Conforme o Artigo 39 do Código de Defesa do Consumidor e as diretrizes de proteção ao salário, solicito formalmente a desvinculação de qualquer débito automático de faturas de cartão na minha conta salário. O meu salário é impenhorável e destinado à subsistência da minha família. Caso ocorra desconto indevido, entrarei com reclamação formal junto ao Banco Central. Peço que envie a proposta de parcelamento com juros justos por escrito.";
+                    case 'digital': return "Olá. Devido a imprevistos financeiros, suspendi temporariamente o pagamento da fatura corrente. Solicito que cessem imediatamente as ligações excessivas de cobrança no meu horário de trabalho, conforme o Artigo 42 do CDC, que proíbe expor o consumidor ao ridículo ou interferir no seu trabalho. Aguardo proposta de quitação com desconto em canal oficial.";
+                    case 'assessoria': return "Olá. Registrei todos os números de telefone que me ligaram mais de 5 vezes hoje. Essa prática configura importunação sistemática e viola o Artigo 42 do Código de Defesa do Consumidor. Exijo que as comunicações sejam feitas exclusivamente por escrito via e-mail ou WhatsApp, contendo a proposta detalhada com a discriminação dos juros cobrados. Qualquer nova ligação abusiva será reportada ao Procon.";
+                    default: return "";
+                }
+            };
+
+            const handleCopyToClipboard = () => {
+                navigator.clipboard.writeText(getLegalText());
+                setRoteiroCopiado(true);
+                setTimeout(() => setRoteiroCopiado(false), 3000);
+            };
+
+            // Lógica Bônus 4 (Orçamento da Paz)
+            const toggleCheck = (step) => setChecklist(prev => ({ ...prev, [step]: !prev[step] }));
+            const completedSteps = Object.values(checklist).filter(Boolean).length;
+            const percentComplete = Math.round((completedSteps / 4) * 100);
+
+            // Projeção ideal para o Orçamento da Paz baseada no salário
+            const orcamentoIdealEssencial = vSalario * 0.60;
+            const orcamentoIdealLazer = vSalario * 0.30;
+            const orcamentoIdealReserva = vSalario * 0.10;
+
+            const renderBonusHeader = (title, subtitle) => (
+                <div class="border-b border-cream-100 pb-4 mb-6 pt-2">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="bg-gold-100 text-gold-600 text-[10px] font-black uppercase tracking-widest py-1 px-3 rounded-md flex items-center gap-1">
+                            <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
+                            Bônus Liberado
+                        </span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900 font-sora">{title}</h2>
+                    <p class="text-slate-700 text-sm mt-1">{subtitle}</p>
+                </div>
+            );
+
+            return (
+                <div class="min-h-screen bg-cream-50 text-slate-900 pb-20 font-inter">
+                    <header class="bg-cream-100 border-b border-cream-200 py-12 px-6 text-center">
+                        <div class="max-w-3xl mx-auto">
+                            <span class="text-xs font-bold uppercase tracking-widest text-cobalt-600 bg-cobalt-50 px-3 py-1 rounded-full border border-cobalt-100">Aplicativo Oficial</span>
+                            <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 mt-4 mb-2 font-sora">[NOME DO APP]</h1>
+                            <p class="text-xl md:text-2xl font-bold text-cobalt-700 font-sora mb-4">Acabe com o pânico do Dia 5</p>
+                            <p class="text-slate-700 text-base md:text-lg max-w-xl mx-auto leading-relaxed">Como proteger seu dinheiro nos próximos 30 dias com base na sua realidade matemática exata.</p>
+                        </div>
+                    </header>
+
+                    <main class="max-w-[860px] mx-auto px-4 mt-8 space-y-12">
+                        
+                        {/* CORE PRODUCT: Mapeador */}
+                        <section class="bg-white rounded-2xl border border-cream-200 shadow-sm p-6 md:p-8">
+                            <div class="border-b border-cream-100 pb-4 mb-6">
+                                <h2 class="text-2xl font-bold text-slate-900 font-sora flex items-center gap-2">
+                                    <span class="p-2 bg-cream-100 rounded-lg text-cobalt-600">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                                    </span>
+                                    1. Mapeador de Sobrevivência
+                                </h2>
+                                <p class="text-slate-700 text-sm mt-1">Preencha com seus valores exatos. O diagnóstico muda em tempo real.</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <div class="space-y-5 bg-cream-50 p-5 rounded-2xl border border-cream-100">
+                                    <h3 class="text-lg font-bold text-slate-800 font-sora">Passo 1: Seus números brutos</h3>
+                                    <CurrencyInput label="Salário Líquido Real:" value={salario} setter={setSalario} />
+                                    <CurrencyInput label="Fatura Total do Cartão de Crédito:" value={fatura} setter={setFatura} />
+                                    <CurrencyInput label="Contas Fixas de Sobrevivência:" subLabel="Aluguel, Luz, Água, Condomínio (o essencial)." value={contasFixas} setter={setContasFixas} />
+
+                                    <h3 class="text-lg font-bold text-slate-800 pt-4 border-t border-cream-200 font-sora">Passo 2: Blindagem Psicológica</h3>
+                                    <p class="text-xs text-slate-700 mb-2">Verbas essenciais para a sua sanidade mental no mês.</p>
+                                    <CurrencyInput label="Reserva Lazer:" value={pizza} setter={setPizza} />
+                                    <CurrencyInput label="Assinaturas e Streaming:" value={streaming} setter={setStreaming} />
+                                    <CurrencyInput label="Padaria / Pequenos Momentos:" value={padaria} setter={setPadaria} />
+                                </div>
+
+                                <div class="bg-cream-100 rounded-2xl border border-cream-200 p-6 flex flex-col justify-between space-y-6">
+                                    <div class="text-center">
+                                        <span class="text-xs font-bold uppercase tracking-wider text-slate-700 block mb-1">Seu Cofre de Sanidade</span>
+                                        <div class="flex items-center justify-center gap-2 mb-2">
+                                            <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                                            <span class="text-3xl font-extrabold text-green-700 font-sora">R$ {cofreSanidade.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="border-t border-cream-200 pt-4 text-center">
+                                        <span class="text-xs font-bold uppercase tracking-wider text-slate-700 block mb-1">Saldo de Combate Livre</span>
+                                        <div class="text-2xl font-bold text-slate-900 font-sora">R$ {saldoCombate.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                                        <span class="text-xs text-slate-700 block mt-1">O que sobrou do seu salário após trancar as felicidades.</span>
+                                    </div>
+
+                                    {isNoAzul && (
+                                        <div class="bg-green-50 border border-green-200 rounded-xl p-4 text-green-800 text-xs leading-relaxed">
+                                            <div class="flex items-center gap-2 font-bold text-green-700 mb-1">
+                                                <svg class="w-5 h-5 text-green-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                                <span>CONTAS NO AZUL!</span>
+                                            </div>
+                                            <p>Parabéns. O seu saldo de combate é suficiente para pagar as Contas Fixas e o Cartão de Crédito integralmente. Veja o plano de guerra atualizado abaixo.</p>
+                                        </div>
+                                    )}
+
+                                    {isApertado && (
+                                        <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-yellow-800 text-xs leading-relaxed">
+                                            <div class="flex items-center gap-2 font-bold text-yellow-700 mb-1">
+                                                <svg class="w-5 h-5 text-yellow-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                                                <span>ATENÇÃO: RISCO NO CARTÃO</span>
+                                            </div>
+                                            <p>Você tem dinheiro para sobreviver (Contas Fixas), mas se pagar a fatura inteira do cartão (R$ {vFatura.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}), faltará dinheiro. Você precisa de estratégia.</p>
+                                        </div>
+                                    )}
+
+                                    {isCaos && (
+                                        <div class="bg-red-50 border border-red-200 rounded-xl p-4 text-red-800 text-xs leading-relaxed">
+                                            <div class="flex items-center gap-2 font-bold text-red-700 mb-1">
+                                                <svg class="w-5 h-5 text-red-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                                                <span>PÂNICO DETECTADO!</span>
+                                            </div>
+                                            <p>Alerta vermelho! Seu saldo livre sequer cobre suas Contas Fixas de sobrevivência. Será necessário fazer cortes de emergência imediatos para evitar despejo ou corte de luz.</p>
+                                        </div>
+                                    )}
+
+                                    <div class="border-t border-cream-200 pt-4 text-center">
+                                        <span class="text-xs font-bold uppercase tracking-wider text-slate-700 block mb-1">Seu Limite Diário de Segurança</span>
+                                        <div class="text-4xl font-extrabold text-cobalt-700 font-sora">R$ {limiteDiario.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                                        <span class="text-xs text-slate-700 block mt-1">Limite rigorosamente seus gastos via PIX ou Débito a este valor diário para fechar o mês livre de dívidas. Esqueça o crédito.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* CORE PRODUCT: Plano de Guerra */}
+                        <section class="bg-white rounded-2xl border border-cream-200 shadow-sm p-6 md:p-8">
+                            <div class="border-b border-cream-100 pb-4 mb-6">
+                                <h2 class="text-2xl font-bold text-slate-900 font-sora flex items-center gap-2">
+                                    <span class="p-2 bg-cream-100 rounded-lg text-cobalt-600">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                                    </span>
+                                    2. Plano de Guerra: Triagem de Boletos
+                                </h2>
+                                <p class="text-slate-700 text-sm mt-1">Como priorizar suas contas este mês para estancar o sangue de forma matemática e segura.</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="bg-red-50/50 border border-red-100 rounded-2xl p-5 flex flex-col justify-between">
+                                    <div class="space-y-3">
+                                        <span class="text-xs font-bold uppercase bg-red-100 text-red-800 px-3 py-1 rounded-full border border-red-200 inline-block">Nível 1: Prioridade Máxima</span>
+                                        <h3 class="text-lg font-bold text-slate-900 font-sora pt-2">Pagar Imediatamente</h3>
+                                        <div class="text-2xl font-black text-red-700 font-sora">R$ {vContasFixas.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+                                        <p class="text-slate-700 text-xs leading-relaxed">
+                                            Aluguel, Luz, Água, Gás. Se você atrasar isso, sua família perde o teto ou fica no escuro. Pague rigorosamente na data de vencimento via PIX ou boleto. O banco não tem o direito de confiscar esse dinheiro essencial para sua subsistência básica.
+                                        </p>
+                                    </div>
+                                    <div class="mt-4 pt-3 border-t border-red-100 text-[10px] text-red-700 font-semibold uppercase tracking-wider">
+                                        Risco de corte ou despejo
+                                    </div>
+                                </div>
+
+                                <div class="bg-yellow-50/50 border border-yellow-100 rounded-2xl p-5 flex flex-col justify-between">
+                                    <div class="space-y-3">
+                                        <span class="text-xs font-bold uppercase bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full border border-yellow-200 inline-block">Nível 2: Rolagem Tática</span>
+                                        <h3 class="text-lg font-bold text-slate-900 font-sora pt-2">Adiar com Segurança</h3>
+                                        <div class="text-2xl font-black text-yellow-700 font-sora">Fator Dano Mínimo</div>
+                                        <p class="text-slate-700 text-xs leading-relaxed">
+                                            Internet residencial, assinaturas e boletos comerciais simples. Atrasar a internet gera apenas multa fixa de 2% e juros de 1% ao mês. A empresa leva até 15 dias para diminuir sua velocidade e mais de 30 dias para suspender o sinal. É infinitamente mais barato atrasar a internet do que o cartão de crédito.
+                                        </p>
+                                    </div>
+                                    <div class="mt-4 pt-3 border-t border-yellow-100 text-[10px] text-yellow-700 font-semibold uppercase tracking-wider">
+                                        Juro muito baixo (2% de multa)
+                                    </div>
+                                </div>
+
+                                <div class="bg-cobalt-50/50 border border-cobalt-100 rounded-2xl p-5 flex flex-col justify-between">
+                                    <div class="space-y-3">
+                                        <span class="text-xs font-bold uppercase bg-cobalt-100 text-cobalt-800 px-3 py-1 rounded-full border border-cobalt-200 inline-block">Nível 3: Queimar e Proteger</span>
+                                        <h3 class="text-lg font-bold text-slate-900 font-sora pt-2">Cartão de Crédito</h3>
+                                        <div class="text-2xl font-black text-cobalt-700 font-sora">R$ {vFatura.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+                                        <p class="text-slate-700 text-xs leading-relaxed">
+                                            {isNoAzul && vSalario > 0 ? (
+                                                <span><strong>Sua situação permite o pagamento.</strong> Como o seu saldo de combate cobre o valor, pague integralmente para não gerar juros rotativos de 430% ao ano. Cancele compras futuras no crédito e limite-se a usar o teto diário do PIX.</span>
+                                            ) : (
+                                                <span><strong>Ação recomendada: Suspenda o pagamento da fatura este mês.</strong> Pagar o mínimo do cartão ou fazer parcelamentos fáceis é o maior erro de quem vive no sufoco (juros de 430% a.a). Proteja seu saldo na conta hoje para comer. Deixe a dívida aberta de forma tática para renegociar mais tarde nos feirões oficiais do Serasa.</span>
+                                            )}
+                                        </p>
+                                    </div>
+                                    <div class="mt-4 pt-3 border-t border-cobalt-100 text-[10px] text-cobalt-700 font-semibold uppercase tracking-wider">
+                                        {isNoAzul && vSalario > 0 ? 'PAGAMENTO SEGURO' : 'AGUARDE FEIRÕES OFICIAIS'}
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* =========================================
+                            ZONA DE BÔNUS (EXATAMENTE COMO NA PÁGINA DE VENDAS)
+                            ========================================= */}
+
+                        {/* BÔNUS 1: Rastreador de Vazamentos */}
+                        <section class="bg-white rounded-2xl border border-gold-200 shadow-sm p-6 md:p-8 relative overflow-hidden mt-16">
+                            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-gold-400 to-gold-600"></div>
+                            
+                            {renderBonusHeader("Rastreador de Vazamentos", "Identifique e tampe os ralos silenciosos por onde o seu dinheiro escorre ao longo do ano.")}
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <div class="space-y-5 bg-cream-50 p-5 rounded-2xl border border-cream-100">
+                                    <CurrencyInput label="Tarifas bancárias ocultas (por mês):" value={vazamentoTaxas} setter={setVazamentoTaxas} />
+                                    <CurrencyInput label="Compras por impulso ou Ifood (por mês):" value={vazamentoImpulso} setter={setVazamentoImpulso} />
+                                    <CurrencyInput label="Assinaturas esquecidas (por mês):" value={vazamentoAssinaturas} setter={setVazamentoAssinaturas} />
+                                </div>
+
+                                <div class="bg-cream-100 border border-cream-200 rounded-2xl p-6 flex flex-col justify-center space-y-6">
+                                    <div class="text-center">
+                                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wider block mb-1">Impacto Acumulado no Ano</span>
+                                        <div class="text-4xl font-extrabold text-red-600 font-sora">R$ {totalVazamentoAnual.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+                                    </div>
+
+                                    <div class="bg-white border border-cream-200 rounded-xl p-5 text-sm leading-relaxed text-slate-800">
+                                        <p class="font-bold mb-2 text-cobalt-700">A dura realidade matemática:</p>
+                                        {vContasFixas > 0 ? (
+                                            <p>
+                                                Esse vazamento anual de R$ {totalVazamentoAnual.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} equivale a jogar fora o dinheiro necessário para pagar <strong>{impactoMesesFixos} meses inteiros</strong> de TODAS as suas contas essenciais informadas (Aluguel, Luz, etc). É como trabalhar de graça nesse período apenas para cobrir desperdícios invisíveis.
+                                            </p>
+                                        ) : (
+                                            <p>Preencha o valor das suas Contas Fixas no Passo 1 para ver o impacto comparativo real de forma automática.</p>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* BÔNUS 2: Calculadora de Dívidas */}
+                        <section class="bg-white rounded-2xl border border-gold-200 shadow-sm p-6 md:p-8 relative overflow-hidden">
+                            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-gold-400 to-gold-600"></div>
+
+                            {renderBonusHeader("Calculadora de Dívidas", "Simule a diferença assustadora entre pagar juros abusivos ao banco e negociar de forma oficial.")}
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                                <div class="space-y-5">
+                                    <p class="text-sm text-slate-700 leading-relaxed mb-4">Insira o valor atual de uma dívida de cartão de crédito ou empréstimo sem garantia para revelar o que a matemática bancária esconde de você.</p>
+                                    <CurrencyInput label="Qual o valor da dívida atual?" value={dividaAtual} setter={setDividaAtual} />
+                                    
+                                    <div class="bg-cream-50 border border-cream-200 rounded-xl p-4 text-xs text-slate-600">
+                                        * Baseado na média de juros do rotativo brasileiro (aprox. 430% ao ano) e na média de descontos reais praticados em feirões de renegociação autorizados (até 90%).
+                                    </div>
+                                </div>
+
+                                <div class="space-y-4">
+                                    <div class="bg-red-50 border border-red-200 rounded-2xl p-5">
+                                        <span class="text-[10px] font-bold text-red-800 uppercase tracking-wider block mb-1">Custo se pagar o mínimo por 1 ano</span>
+                                        <div class="text-2xl font-extrabold text-red-700 font-sora">R$ {custoBanco.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+                                        <p class="text-xs text-red-900 mt-1">O banco usa juros sobre juros para transformar sua dívida em uma bola de neve impagável.</p>
+                                    </div>
+
+                                    <div class="bg-green-50 border border-green-200 rounded-2xl p-5">
+                                        <span class="text-[10px] font-bold text-green-800 uppercase tracking-wider block mb-1">Custo em Feirão Oficial Limpa Nome</span>
+                                        <div class="text-2xl font-extrabold text-green-700 font-sora">R$ {acordoSerasa.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+                                        <p class="text-xs text-green-900 mt-1">Valor médio se você suspender, juntar o dinheiro e negociar o valor original à vista meses depois.</p>
+                                    </div>
+
+                                    {vDividaAtual > 0 && (
+                                        <div class="bg-cobalt-600 rounded-xl p-3 text-center text-white font-bold text-sm shadow-sm">
+                                            Economia Estratégica: R$ {economiaReal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* BÔNUS 3: Gerador de Defesa */}
+                        <section class="bg-white rounded-2xl border border-gold-200 shadow-sm p-6 md:p-8 relative overflow-hidden">
+                            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-gold-400 to-gold-600"></div>
+
+                            {renderBonusHeader("Gerador de Defesa", "Gere roteiros baseados no Código de Defesa do Consumidor para blindar seu telefone e sua paz mental.")}
+
+                            <div class="space-y-4">
+                                <label class="block text-sm font-semibold text-slate-700 mb-2">Quem está tirando a sua paz hoje?</label>
+                                <select value={creditor} onChange={(e) => setCreditor(e.target.value)} class="w-full bg-cream-50 border border-cream-200 rounded-xl p-4 focus:ring-2 focus:ring-cobalt-600 text-sm font-semibold">
+                                    <option value="tradicional">Banco Tradicional (Prevenir débito automático na conta)</option>
+                                    <option value="digital">Banco Digital (Parar ligações no horário de trabalho)</option>
+                                    <option value="assessoria">Assessoria de Cobrança (Ameaça de denúncia no Procon)</option>
+                                </select>
+                                <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 relative mt-4">
+                                    <p class="text-slate-800 text-sm italic font-medium leading-relaxed">"{getLegalText()}"</p>
+                                    <button onClick={handleCopyToClipboard} class="mt-5 bg-cobalt-600 hover:bg-cobalt-700 text-white font-bold text-xs py-3 px-6 rounded-xl transition-all w-full md:w-auto">
+                                        {roteiroCopiado ? 'Roteiro Copiado!' : 'Copiar Texto Legal para Enviar'}
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* BÔNUS 4: Orçamento da Paz */}
+                        <section class="bg-white rounded-2xl border border-gold-200 shadow-sm p-6 md:p-8 relative overflow-hidden">
+                            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-gold-400 to-gold-600"></div>
+
+                            {renderBonusHeader("Orçamento da Paz", "Seu checklist de ação imediata e a projeção matemática de como deve ser sua vida daqui para frente.")}
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                                {/* Parte 1: O Checklist de Ação (A jornada para a paz) */}
+                                <div class="space-y-4">
+                                    <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 border-b border-cream-100 pb-2">Plano de Execução Imediata</h3>
+                                    
+                                    <div onClick={() => toggleCheck('step1')} class="flex items-start gap-3 p-3 rounded-xl border border-cream-200 hover:bg-cream-100/50 cursor-pointer transition-all">
+                                        <input type="checkbox" checked={checklist.step1} readOnly class="mt-1 rounded border-cream-300 text-cobalt-600 h-4 w-4" />
+                                        <div>
+                                            <h4 class="text-sm font-bold text-slate-900 font-sora">1. Separar a Sanidade</h4>
+                                            <p class="text-xs text-slate-700 mt-0.5">Trancar o dinheiro das felicidades antes de pagar qualquer conta.</p>
+                                        </div>
+                                    </div>
+
+                                    <div onClick={() => toggleCheck('step2')} class="flex items-start gap-3 p-3 rounded-xl border border-cream-200 hover:bg-cream-100/50 cursor-pointer transition-all">
+                                        <input type="checkbox" checked={checklist.step2} readOnly class="mt-1 rounded border-cream-300 text-cobalt-600 h-4 w-4" />
+                                        <div>
+                                            <h4 class="text-sm font-bold text-slate-900 font-sora">2. Isolar o PIX</h4>
+                                            <p class="text-xs text-slate-700 mt-0.5">Transferir apenas o Limite Diário de segurança para a conta do dia a dia.</p>
+                                        </div>
+                                    </div>
+
+                                    <div onClick={() => toggleCheck('step3')} class="flex items-start gap-3 p-3 rounded-xl border border-cream-200 hover:bg-cream-100/50 cursor-pointer transition-all">
+                                        <input type="checkbox" checked={checklist.step3} readOnly class="mt-1 rounded border-cream-300 text-cobalt-600 h-4 w-4" />
+                                        <div>
+                                            <h4 class="text-sm font-bold text-slate-900 font-sora">3. Disparar a Defesa</h4>
+                                            <p class="text-xs text-slate-700 mt-0.5">Enviar o roteiro jurídico do Gerador de Defesa para travar cobranças.</p>
+                                        </div>
+                                    </div>
+
+                                    <div onClick={() => toggleCheck('step4')} class="flex items-start gap-3 p-3 rounded-xl border border-cream-200 hover:bg-cream-100/50 cursor-pointer transition-all">
+                                        <input type="checkbox" checked={checklist.step4} readOnly class="mt-1 rounded border-cream-300 text-cobalt-600 h-4 w-4" />
+                                        <div>
+                                            <h4 class="text-sm font-bold text-slate-900 font-sora">4. Portabilidade</h4>
+                                            <p class="text-xs text-slate-700 mt-0.5">Redirecionar o próximo salário para uma conta livre de débitos diretos.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Parte 2: A Projeção do Orçamento da Paz */}
+                                <div class="bg-cream-100 border border-cream-200 rounded-2xl p-6 flex flex-col justify-between">
+                                    <div>
+                                        <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-2 border-b border-cream-200 pb-2">Sua Meta: O Orçamento da Paz</h3>
+                                        <p class="text-xs text-slate-700 mb-6">Após estabilizar a crise com o Plano de Guerra, seu objetivo de vida será distribuir seu Salário (R$ {vSalario.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}) exatamente assim:</p>
+                                        
+                                        <div class="space-y-4">
+                                            <div>
+                                                <div class="flex justify-between text-sm font-bold text-slate-800 mb-1">
+                                                    <span>60% Sobrevivência (Contas Fixas)</span>
+                                                    <span>R$ {orcamentoIdealEssencial.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                                                </div>
+                                                <div class="w-full bg-cream-200 rounded-full h-2"><div class="bg-slate-700 h-2 rounded-full w-[60%]"></div></div>
+                                            </div>
+
+                                            <div>
+                                                <div class="flex justify-between text-sm font-bold text-slate-800 mb-1">
+                                                    <span>30% Estilo de Vida (Lazer/Felicidades)</span>
+                                                    <span>R$ {orcamentoIdealLazer.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                                                </div>
+                                                <div class="w-full bg-cream-200 rounded-full h-2"><div class="bg-cobalt-600 h-2 rounded-full w-[30%]"></div></div>
+                                            </div>
+
+                                            <div>
+                                                <div class="flex justify-between text-sm font-bold text-slate-800 mb-1">
+                                                    <span>10% Fundo de Paz (Reserva/Quitar Dívidas)</span>
+                                                    <span>R$ {orcamentoIdealReserva.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                                                </div>
+                                                <div class="w-full bg-cream-200 rounded-full h-2"><div class="bg-gold-500 h-2 rounded-full w-[10%]"></div></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-6 pt-4 border-t border-cream-200">
+                                        {percentComplete === 100 ? (
+                                            <div class="text-green-700 text-xs font-bold flex items-center gap-1 justify-center bg-green-100 py-2 rounded-lg">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                                O caminho da paz foi destravado.
+                                            </div>
+                                        ) : (
+                                            <div class="text-slate-600 text-xs text-center font-medium">Complete os 4 passos do Checklist ao lado para começar essa transição.</div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                    </main>
+
+                    <footer class="max-w-[860px] mx-auto px-4 mt-16 text-center text-[11px] text-slate-600 border-t border-cream-200 pt-8 pb-4">
+                        <p>[NOME DO APP] © 2026. Todos os direitos reservados. Ferramenta educacional não configurando consultoria jurídica.</p>
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
